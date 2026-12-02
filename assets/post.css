@@ -64,12 +64,22 @@
 .toc-list li.lvl3>a{padding-left:27px;font-size:.8rem;opacity:.9}
 .toc-list li.lvl4>a{padding-left:41px;font-size:.76rem;opacity:.8}
 .toc-list a.on{color:var(--accent);border-left-color:var(--accent)}
+/* 目录比面板高时：底部渐隐 + 常显细滚动条，别让它看起来像「就这么多」 */
+.toc.is-trunc .toc-list{-webkit-mask-image:linear-gradient(#000 calc(100% - 30px),transparent);
+  mask-image:linear-gradient(#000 calc(100% - 30px),transparent);
+  scrollbar-color:rgba(106,162,216,.35) transparent}
+.toc.is-trunc .toc-list::-webkit-scrollbar-thumb{background:rgba(106,162,216,.32)}
 
 /* ── PC：右缘三条杠，悬停即在旁边展开 ── */
 .toc-handle{display:none}
 @media (min-width:1024px){
   .toc{right:14px;top:88px;bottom:auto;width:252px;max-height:calc(100vh - 150px);
     transform:translateX(8px) scale(.985)}
+  /* PC 面板比手机紧凑：22 条长目录在 1440×900 也能一屏装下（721px < 750px） */
+  .toc-list a{padding:5px 14px 5px 13px;font-size:.8rem;line-height:1.35}
+  .toc-list li.lvl2>a{font-size:.8rem}
+  .toc-list li.lvl3>a{padding-left:26px;font-size:.78rem}
+  .toc-list li.lvl4>a{padding-left:39px;font-size:.75rem}
   .toc.is-open{transform:translateX(0) scale(1)}
   .toc-handle{display:flex;align-items:flex-start;justify-content:center;position:fixed;
     right:8px;top:88px;transform:none;width:30px;height:auto;

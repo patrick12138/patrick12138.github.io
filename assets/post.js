@@ -21,7 +21,7 @@
     toc.classList.toggle('is-open', open);
     toc.setAttribute('aria-hidden', open ? 'false' : 'true');
     fab.setAttribute('aria-expanded', open ? 'true' : 'false');
-    if(open){ syncActive(); scrollActiveIntoView(); }
+    if(open){ syncActive(); scrollActiveIntoView(); syncTrunc(); }
     else { pokeFab(); }
   }
   fab.addEventListener('click', function(e){ e.stopPropagation(); setOpen(!toc.classList.contains('is-open')); });
@@ -50,7 +50,16 @@
     list.classList.add('is-scrolling');
     clearTimeout(_st);
     _st=setTimeout(function(){ list.classList.remove('is-scrolling'); }, 900);
+    syncTrunc();
   });
+
+  /* 目录装不下时给出「还有更多」的视觉提示（底部渐隐 + 细滚动条），滑到底就撤掉 */
+  function syncTrunc(){
+    var over = list.scrollHeight > list.clientHeight + 2;
+    var atBottom = list.scrollTop + list.clientHeight >= list.scrollHeight - 2;
+    toc.classList.toggle('is-trunc', over && !atBottom);
+  }
+  window.addEventListener('resize', syncTrunc);
 
   /* 平滑跳转：实现收在 assets/site.js 的 window.siteUI.scrollTo，这里只算目标位置 */
   function goTo(el){
@@ -99,7 +108,7 @@
     requestAnimationFrame(function(){ ticking=false; syncActive(); });
   }, {passive:true});
   if(location.hash){ mark(location.hash.slice(1)); }
-  syncActive();
+  syncActive(); syncTrunc();
 
   window.addEventListener('scroll', pokeFab, {passive:true});
   if(window.matchMedia('(max-width:1023px)').matches){ pokeFab(); setTimeout(function(){ if(!toc.classList.contains('is-open')) fab.classList.remove('is-active'); }, 2600); }
