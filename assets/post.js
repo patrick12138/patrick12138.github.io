@@ -31,6 +31,7 @@
   var canHover = window.matchMedia('(hover:hover) and (min-width:1024px)').matches;
   if(handle){
     handle.addEventListener('click', function(e){ e.stopPropagation(); setOpen(!toc.classList.contains('is-open')); });
+    handle.addEventListener('wheel', relayWheel, {passive:false});
   }
   if(handle && canHover){
     var _closeTimer=null;
@@ -53,13 +54,28 @@
     syncTrunc();
   });
 
-  /* 目录装不下时给出「还有更多」的视觉提示（底部渐隐 + 细滚动条），滑到底就撤掉 */
+  /* 目录装不下时给出「还有更多」的视觉提示：
+     两端按滚动位置渐隐（CSS 变量）、滚动条常显；滑到顶/底就撤掉对应那端 */
   function syncTrunc(){
-    var over = list.scrollHeight > list.clientHeight + 2;
-    var atBottom = list.scrollTop + list.clientHeight >= list.scrollHeight - 2;
-    toc.classList.toggle('is-trunc', over && !atBottom);
+    var over = list.scrollHeight - list.clientHeight;
+    var top = list.scrollTop > 2;
+    var bottom = list.scrollTop < over - 2;
+    toc.classList.toggle('is-trunc', over > 2);
+    toc.classList.toggle('is-trunc-top', over > 2 && top);
+    toc.classList.toggle('is-trunc-bottom', over > 2 && bottom);
+    toc.style.setProperty('--fade-t', (over > 2 && top) ? '20px' : '0px');
+    toc.style.setProperty('--fade-b', (over > 2 && bottom) ? '26px' : '0px');
   }
   window.addEventListener('resize', syncTrunc);
+
+  /* 滚轮在目录上（或在右边缘的隐形把手上）都要滚目录本身，别让页面卷走 */
+  function relayWheel(e){
+    if(!toc.classList.contains('is-open')) return;
+    if(list.scrollHeight <= list.clientHeight + 2) return;
+    list.scrollTop += e.deltaY;
+    syncTrunc();
+    e.preventDefault();
+  }
 
   /* 平滑跳转：实现收在 assets/site.js 的 window.siteUI.scrollTo，这里只算目标位置 */
   function goTo(el){
